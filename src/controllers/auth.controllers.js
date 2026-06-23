@@ -1,4 +1,3 @@
-import { use } from "react";
 import { User } from "../models/user.models.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/apiError.js";
@@ -8,7 +7,8 @@ import {
   forgotPasswordMailgenContent,
   sendEmail,
 } from "../utils/mail.js";
-import { jwt } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
 const generateAccesAndRefreshTokens = async (userId) => {
   try {
@@ -191,7 +191,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 });
 
 const resendEmailVerification = asyncHandler(async (req, res) => {
-  await User.findById(req._id);
+  const user = await User.findById(req.user?._id);
 
   if (!user) {
     throw new ApiError(404, "user does not exists");
@@ -219,6 +219,7 @@ const resendEmailVerification = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, {}, "Mail has been sent to your email id "));
 });
+
 const refreshAccessToken = asyncHandler(async (req, res) => {
   const incomingRefreshToken =
     req.cookies.refreshToken || req.body.refreshToken;
@@ -271,6 +272,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Invalid refresh Token");
   }
 });
+
 const forgotPasswordRequest = asyncHandler(async (req, res) => {
   const { email } = req.body;
   const user = await User.findOne({ email });
@@ -303,42 +305,49 @@ const forgotPasswordRequest = asyncHandler(async (req, res) => {
       ),
     );
 });
-const resetForgotPassword = asyncHandler(async(req,res)=>{
-  const {resetToken} = req.params
-  const {newPassword} = req.body
 
-  let hashedToken =  crypto
-  .createHash("sha256")
-  .update(resetToken)
-  .digest("hex")
+const resetForgotPassword = asyncHandler(async (req, res) => {
+  const { resetToken } = req.params;
+  const { newPassword } = req.body;
+
+  let hashedToken = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
 
   const user = await User.findOne({
-    forgotPasswordToken : hashedToken,
-    forgotPasswordExpiry: {$gt: Date.now()}
-  })
+    forgotPasswordToken: hashedToken,
+    forgotPasswordExpiry: { $gt: Date.now() },
+  });
 
-  if(!user){
-    throw new ApiError(489,"Token is invalid or expired")
+  if (!user) {
+    throw new ApiError(489, "Token is invalid or expired");
   }
-  user.forgotPasswordExpiry = undefined
-  user.forgotPasswordToken = undefined
+  user.forgotPasswordExpiry = undefined;
+  user.forgotPasswordToken = undefined;
 
-  user.password = newPassword
-  await user.save({validateBeforeSave: false})
-   
+  user.password = newPassword;
+  await user.save({ validateBeforeSave: false });
 
-  return res.status(200).json(
-    new ApiResponse(200,{},"Password reset Successfully")
-  )
-})
-const changeCurrentPassword = asyncHandler(async(req,res)=>{
-  const {oldPassword} = req.body
-  const user =  await User.findById(req.user?._id)
-  const isPasswordValid = await user.isPasswordCorrect (oldPassword)
-  if(!isPasswordValid){
-    throw new ApiError(400,"Invalid old Password")
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Password reset Successfully"));
+});
+
+const changeCurrentPassword = asyncHandler(async (req, res) => {
+  const { oldPassword, newPassword } = req.body;
+  const user = await User.findById(req.user?._id);
+  const isPasswordValid = await user.isPasswordCorrect(oldPassword);
+  if (!isPasswordValid) {
+    throw new ApiError(400, "Invalid old Password");
   }
-})
+  user.password = newPassword;
+  await user.save({ validateBeforeSave: false });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Password changed successfully"));
+});
 // const getCurrentUser = asyncHandler(async(req,res)=>{
 
 // })
@@ -352,5 +361,6 @@ export {
   resendEmailVerification,
   refreshAccessToken,
   forgotPasswordRequest,
-  resetForgotPassword
+  resetForgotPassword,
+  changeCurrentPassword,
 };
