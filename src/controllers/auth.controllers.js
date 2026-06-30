@@ -10,10 +10,10 @@ import {
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 
-const generateAccesAndRefreshTokens = async (userId) => {
+const generateAccessandRefreshToken = async (userId) => {
   try {
     const user = await User.findById(userId);
-    const accessToken = user.generateAccesToken();
+    const accessToken = user.generateAccessToken();
     const refreshToken = user.generateRefreshToken();
 
     user.refreshToken = refreshToken;
@@ -96,7 +96,7 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Invalid Credentials");
   }
 
-  const { accessToken, refreshToken } = await generateAccesAndRefreshTokens(
+  const { accessToken, refreshToken } = await generateAccessandRefreshToken(
     user._id,
   );
 
@@ -249,7 +249,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     };
 
     const { accessToken, refreshToken: newRefreshToken } =
-      await generateAccesAndRefreshTokens(user._id);
+      await generateAccessandRefreshToken(user._id);
 
     user.refreshToken = newRefreshToken;
     await user.save();
@@ -321,7 +321,7 @@ const resetForgotPassword = asyncHandler(async (req, res) => {
   });
 
   if (!user) {
-    throw new ApiError(489, "Token is invalid or expired");
+    throw new ApiError(400, "Token is invalid or expired");
   }
   user.forgotPasswordExpiry = undefined;
   user.forgotPasswordToken = undefined;
