@@ -133,14 +133,14 @@ const deleteProject = asyncHandler(async (req, res) => {
 
 const addMemberstoProject = asyncHandler(async (req, res) => {
   const { email, role } = req.body;
-  const projectId = req.params;
+  const { projectId } = req.params;
 
   const user = await User.findOne({ email });
   if (!user) {
     throw new ApiError(404, "User does not exists");
   }
 
-  await ProjectMember.findByIdAndUpdate(
+  await ProjectMember.findOneAndUpdate(
     {
       user: new mongoose.Types.ObjectId(user._id),
       project: new mongoose.Types.ObjectId(projectId),
@@ -284,7 +284,6 @@ const deleteMember = asyncHandler(async (req, res) => {
 });
 
 export {
-  addMemberstoProject,
   getProjectMembers,
   getProjectbyId,
   getProjects,

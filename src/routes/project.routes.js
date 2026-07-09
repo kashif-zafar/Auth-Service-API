@@ -5,7 +5,6 @@ import {
   getProjectbyId,
   getProjects,
   deleteMember,
-  addMemberstoProject,
   updateMemberRole,
   deleteProject,
   updateProject,

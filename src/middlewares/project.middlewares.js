@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
-import { ProjectMember } from "../models/projectmember.models";
-import { ApiError } from "../utils/apiError";
-import { asyncHandler } from "../utils/asyncHandler";
+import { ProjectMember } from "../models/projectmember.models.js";
+import { ApiError } from "../utils/apiError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const validateProjectPermission = (roles = []) => {
-  asyncHandler(async (req, res, next) => {
+  return asyncHandler(async (req, res, next) => {
     const { projectId } = req.params;
 
     if (!projectId) {
@@ -30,5 +30,6 @@ export const validateProjectPermission = (roles = []) => {
         "You do not have permission to perform this action",
       );
     }
+    next();
   });
 };
