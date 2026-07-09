@@ -15,7 +15,6 @@ import { validate } from "../middlewares/validator.middlewares.js";
 import {
   userChangeCurrentPasswordValidator,
   userForgotPasswordValidator,
-  userResetForgotPasswordValidator,
   userLoginValidator,
   userRegisterValidator,
 } from "../validators/index.js";
@@ -30,9 +29,9 @@ router.route("/verify-email/:verificationToken").get(verifyEmail);
 router.route("/refresh-token").post(refreshAccessToken);
 router.route("/forgot-password").post(userForgotPasswordValidator(),validate,forgotPasswordRequest);
 
-router.route("/reset-password/:resetToken").post(userResetForgotPasswordValidator(),validate,resetForgotPassword);
+router.route("/reset-password/:resetToken").post(userForgotPasswordValidator(),validate,resetForgotPassword);
 
-// secured routes
+// secure routes
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/current-user").get(verifyJWT, getCurrentUser);
 router.route("/change-password").post(verifyJWT, userChangeCurrentPasswordValidator(),validate, changeCurrentPassword);
